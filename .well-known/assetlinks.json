@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.glezzerg.woxt",
+        "sha256_cert_fingerprints": ["91:9C:B8:FD:D4:A5:9C:FA:52:97:41:06:2E:A4:FF:A1:D1:A6:DD:DF:FD:79:98:E8:D0:D0:D0:C4:A3:CF:FC:B4"]
+      }
+    }]
