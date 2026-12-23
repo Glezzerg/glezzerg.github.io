@@ -1,4 +1,4 @@
-const C='woxt-v7',F=['./','index.html','three.min.js','GLTFLoader.js','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','tank_m1.glb','tank_m2.glb','tank_m3.glb','map_ice.glb','map_ice_h.json','tektur-latin-400.woff2','tektur-latin-700.woff2','tektur-cyrillic-400.woff2','tektur-cyrillic-700.woff2'];
+const C='woxt-v8',F=['./','index.html','three.min.js','GLTFLoader.js','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','tank_m1.glb','tank_m2.glb','tank_m3.glb','map_ice.glb','map_ice_h.json','tektur-latin-400.woff2','tektur-latin-700.woff2','tektur-cyrillic-400.woff2','tektur-cyrillic-700.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url),nf=e.request.mode==='navigate'||/(\/|index\.html)$/.test(u.pathname);
