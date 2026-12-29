@@ -390,7 +390,7 @@ function hit(t,s){
  const r=tu?rbox(ox,oz,dx,dz,(t.bx||BX)[2],(t.bx||BX)[3]):rbox(ox,oz,dx,dz,(t.bx||BX)[0],(t.bx||BX)[1]);if(!r)return false;
  const th=t.arm[r.nz>0?(tu?3:0):r.nz<0?(tu?5:2):(tu?4:1)],ang=Math.acos(clamp(-(dx*r.nx+dz*r.nz),0,1))*180/PI;
  const eff=th/Math.cos(Math.max(0,ang-5)*PI/180),pn=s.own.pen*s.pm*R(.75,1.25),d=Math.round(R(s.own.dmg[0],s.own.dmg[1])*s.dm),mine=s.own===player,me=t===player;
- if(ang>70||pn<eff){t.blk+=d;fx(s.x,1.7,s.z,1.2,0xcfcfcf,.3);const rc=ang>70;sfx(rc?'ric':'blk',t);
+ if(ang>70||pn<eff){t.blk+=d;fx(s.x,1.7,s.z,1.2,0xcfcfcf,.3);const rc=ang>70;spk(t,yw,ox+dx*r.t,oz+dz*r.t,r.nx,r.nz,s.y);sfx(rc?'ric':'blk',t);
   if(mine)flash(rc?'Рикошет':'Не пробили, броня '+Math.round(eff)+' мм','#ddd');else if(me)flash(rc?'Рикошет':'Броня выдержала, '+d+' заблокировано','#8fd0ff');return true}
  const dd=Math.min(d,t.hp);sfx('pierce',t);addHole(t,tu,yw,ox+dx*r.t,oz+dz*r.t,r.nx,r.nz,s.y,s.own.cal);hurt(t,dd);dmgMod(t);if(!t.alive&&s.own===player)player.kills=(player.kills||0)+1;fx(s.x,1.7,s.z,2,0xff9a3a,.35);s.own.dealt+=dd;
  if(mine)flash('Пробили! −'+dd,'#ffd84a');else if(me)flash('Вас пробили! −'+dd,'#ff6a5a');return true}
@@ -567,15 +567,21 @@ let avF=0;function avTick(){const t=player,ox=cam.position.x-t.x,oz=cam.position
   $('avd').innerHTML=ln('Корпус','h')+(t.kind=='pt'?'':ln('Башня','u'))+'<div style="color:#aeb4a0;margin-top:6px">Пробитие '+Math.round(AV.pen*.75)+'–'+Math.round(AV.pen*1.25)+' мм. Вращайте камеру пальцем: цвет зависит от угла.</div>'}
  return{t,h:z.res.h,u:t.kind=='pt'?z.res.h:z.res.u}}
 $('sar').onclick=()=>{avInit();$('av').style.display='flex'};$('avx').onclick=()=>{$('av').style.display='none'};$('avgo').onclick=avGo;$('avq').onclick=avExit;
-const HOLE=new T.TextureLoader().load('hole.png'),HOLE_W=3.557,HOLE_A=1.027,HOLEK=3,DEC=[],hgeo=new T.PlaneGeometry(1,HOLE_A);
+const HOLE=new T.TextureLoader().load('hole.png'),HOLE_W=3.557,HOLE_A=1.027,HOLEK=.6,DEC=[],hgeo=new T.PlaneGeometry(1,HOLE_A);
 function addHole(t,tu,yw,px,pz,nx,nz,sy,cal){const[wx,wz]=loc(-yw,px,pz),[nwx,nwz]=loc(-yw,nx,nz),par=tu?(t.glb?t.glb.tu:t.tur):t.g;par.updateMatrixWorld(true);
  const wp=new T.Vector3(t.x+wx+nwx*.1,sy,t.z+wz+nwz*.1),q=new T.Quaternion(),ws=new T.Vector3(),nl=new T.Vector3(nwx,0,nwz);par.getWorldQuaternion(q);par.getWorldScale(ws);nl.applyQuaternion(q.invert()).normalize();
- const sc=Math.max(.2,HOLE_W*(cal||100)/1000*HOLEK)/ws.x,mk=(bl,po)=>new T.Mesh(hgeo,new T.MeshBasicMaterial({map:HOLE,transparent:true,blending:bl,depthWrite:false,polygonOffset:true,polygonOffsetFactor:po})),m1=mk(T.NormalBlending,-4),m2=mk(T.AdditiveBlending,-5),roll=Math.random()*6.283,lp=par.worldToLocal(wp.clone());
- for(const m of[m1,m2]){m.position.copy(lp);m.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),nl);m.rotateZ(roll);m.scale.setScalar(.01);par.add(m)}
+ const sc=Math.max(.04,HOLE_W*(cal||100)/1000*HOLEK)/ws.x,mk=(bl,po)=>new T.Mesh(hgeo,new T.MeshBasicMaterial({map:HOLE,transparent:true,blending:bl,depthWrite:false,polygonOffset:true,polygonOffsetFactor:po})),m1=mk(T.NormalBlending,-4),m2=mk(T.AdditiveBlending,-5),roll=Math.random()*6.283,lp=par.worldToLocal(wp.clone());
+ for(const m of[m1,m2]){m.position.copy(lp);m.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),nl);m.rotateZ(roll);m.scale.setScalar(sc);par.add(m)}
  t.holes=t.holes||[];t.holes.push([m1,m2,par]);if(t.holes.length>8){const o=t.holes.shift();o[2].remove(o[0],o[1]);o[0].material.dispose();o[1].material.dispose()}
- DEC.push({m1,m2,par,sc,a:0});fx(wp.x,wp.y,wp.z,1.1,0x3a3a3a,1.1)}
-function decTick(dt){for(let i=DEC.length-1;i>=0;i--){const d=DEC[i];d.a+=dt;const a=d.a,s=d.sc*(a<.15?.3+.7*a/.15:1+.12*Math.max(0,1-(a-.15)/.5));d.m1.scale.setScalar(s);d.m2.scale.setScalar(s*1.08);
+ DEC.push({m1,m2,par,sc,a:0});hitFx(wp,nwx,nwz)}
+function decTick(dt){for(let i=DEC.length-1;i>=0;i--){const d=DEC[i];d.a+=dt;const a=d.a,s=d.sc;d.m1.scale.setScalar(s);d.m2.scale.setScalar(s*1.08);
   d.m2.material.opacity=Math.max(0,1-a/2.4)*(.75+.25*Math.sin(a*14));if(a>2.4){d.par.remove(d.m2);d.m2.material.dispose();DEC.splice(i,1)}}}
+const SPK=[];
+function hitFx(p,nx,nz,light){if(!light){fx(p.x,p.y,p.z,.55,0x3a3a3a,1);fx(p.x,p.y+.3,p.z,.45,0x555555,1.3)}
+ const n=light?8:14,geo=new T.BufferGeometry(),pos=new Float32Array(n*3),vel=[];for(let i=0;i<n;i++){pos[i*3]=p.x;pos[i*3+1]=p.y;pos[i*3+2]=p.z;const sp=2+Math.random()*4;vel.push([nx*sp+R(-1.5,1.5),R(.5,3),nz*sp+R(-1.5,1.5)])}
+ geo.setAttribute('position',new T.BufferAttribute(pos,3));const m=new T.Points(geo,new T.PointsMaterial({color:0xffc060,size:.18,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));m.frustumCulled=false;scene.add(m);SPK.push({m,geo,vel,a:0})}
+function spk(t,yw,px,pz,nx,nz,sy){const[wx,wz]=loc(-yw,px,pz),[nwx,nwz]=loc(-yw,nx,nz);hitFx(new T.Vector3(t.x+wx+nwx*.1,sy,t.z+wz+nwz*.1),nwx,nwz,true)}
+function spkTick(dt){for(let i=SPK.length-1;i>=0;i--){const s=SPK[i];s.a+=dt;const p=s.geo.attributes.position;for(let k=0;k<s.vel.length;k++){const v=s.vel[k];v[1]-=9.8*dt;p.setXYZ(k,p.getX(k)+v[0]*dt,p.getY(k)+v[1]*dt,p.getZ(k)+v[2]*dt)}p.needsUpdate=true;s.m.material.opacity=Math.max(0,1-s.a/.5);if(s.a>.5){scene.remove(s.m);s.geo.dispose();s.m.material.dispose();SPK.splice(i,1)}}}
 function togSn(){sn=!sn;document.body.classList.toggle('sn',sn)}
 $('snb').onpointerdown=e=>{e.preventDefault();togSn()};
 addEventListener('contextmenu',e=>e.preventDefault());
@@ -639,7 +645,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,(now-last)
  cam.updateMatrixWorld();const gv=new T.Vector3(player.x+Math.sin(player.ty)*60,1.7,player.z+Math.cos(player.ty)*60).project(cam),gm=$('gm');
  if(started&&player.alive&&!over&&gv.z<1){gm.style.display='block';gm.style.left=(gv.x*.5+.5)*innerWidth+'px';gm.style.top=(-gv.y*.5+.5)*innerHeight+'px';const rp=Math.max(7,Math.tan((player.dsp||.03)*(.35+.65*(player.aq==null?1:player.aq)))/Math.tan(cam.fov*PI/360)*innerHeight/2);gm.style.width=gm.style.height=rp*2+'px';gm.style.margin=-rp+'px'}else gm.style.display='none';
  if(eng&&AC){const sp=started&&player.alive&&!over?Math.abs(player.spd)/player.vmax:0;eng.o.frequency.value=38+sp*42;eng.g.gain.value=mute||!started||over?0:.05+sp*.07}
- decTick(dt);vis();hud();ren.render(scene,cam)}
+ decTick(dt);spkTick(dt);vis();hud();ren.render(scene,cam)}
 requestAnimationFrame(loop);
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
